@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Noise Texture Generator</title>
+	<meta name="description"
+		content="Professional procedural noise texture generator for game development. Generate Perlin, Simplex, and Value noise textures.">
+	<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+	<div class="app">
+		<header class="header">
+			<h1>Noise Texture Generator</h1>
+			<div class="header_toolbar">
+				<div class="toolbar_item">
+					<label for="noise_type" class="label_with_info">
+						Type
+						<span style="top: 1px" class="info_icon left_tooltip"
+							data-tooltip="Select the mathematical algorithm used to generate the base noise pattern.">
+							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+								stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+								<circle cx="12" cy="12" r="10"></circle>
+								<line x1="12" y1="16" x2="12" y2="12"></line>
+								<line x1="12" y1="8" x2="12.01" y2="8"></line>
+							</svg>
+						</span>
+					</label>
+					<select id="noise_type" class="select_input">
+						<option value="perlin">Perlin Noise</option>
+						<option value="simplex">Simplex Noise</option>
+						<option value="value">Value Noise</option>
+					</select>
+				</div>
+				<div class="toolbar_divider"></div>
+				<div class="toolbar_item">
+					<label class="label_with_info">
+						Resolution
+						<span style="top: 1px" class="info_icon left_tooltip"
+							data-tooltip="The width and height of the generated texture in pixels.">
+							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+								stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+								<circle cx="12" cy="12" r="10"></circle>
+								<line x1="12" y1="16" x2="12" x2="12" y2="12"></line>
+								<line x1="12" y1="8" x2="12.01" y2="8"></line>
+							</svg>
+						</span>
+					</label>
+					<div class="toolbar_inputs">
+						<input type="number" id="width" class="number_input" value="512" min="64" max="1024" step="64"
+							title="Width">
+						<span>×</span>
+						<input type="number" id="height" class="number_input" value="512" min="64" max="1024" step="64"
+							title="Height">
+					</div>
+				</div>
+				<div class="toolbar_divider"></div>
+				<div class="mode_toggle">
+					<button id="mode_noise" class="mode_btn active">Noise</button>
+					<button id="mode_flow" class="mode_btn">Flow</button>
+					<button id="mode_shader" class="mode_btn">Shader</button>
+					<button id="mode_curl" class="mode_btn">Curl</button>
+				</div>
+				<div class="toolbar_divider"></div>
+				<a href="https://github.com/CommanderFoo/noise-texture-generator/" class="github_link" target="_blank"
+					title="View Source on GitHub">
+					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+						stroke-linecap="round" stroke-linejoin="round">
+						<path
+							d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22">
+						</path>
+					</svg>
+				</a>
+			</div>
+
+			<div class="header_actions">
+				<button id="reset_btn" class="btn btn_secondary">Reset</button>
+				<button id="export_btn" class="btn btn_primary">Export PNG</button>
+			</div>
+		</header>
+
+		<main class="main">
+			<aside class="control_panel">
+				<section class="control_group noise_controls">
+					<h2 class="group_title">Parameters</h2>
+					<div class="control">
+						<label for="scale" class="label_with_info">
+							Scale
+							<span class="info_icon left_tooltip"
+								data-tooltip="The zoom level of the noise. Lower values create larger, smoother patterns.">
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+									stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<circle cx="12" cy="12" r="10"></circle>
+									<line x1="12" y1="16" x2="12" y2="12"></line>
+									<line x1="12" y1="8" x2="12.01" y2="8"></line>
+								</svg>
+							</span>
+						</label>
+						<div class="slider_row">
+							<input type="range" id="scale" class="slider_input" value="50" min="1" max="200" step="1">
+							<input type="number" id="scale_value" class="number_input small" value="50" min="1"
+								max="200" step="1">
+						</div>
+					</div>
+					<div class="control">
+						<label for="octaves" class="label_with_info">
+							Octaves
+							<span class="info_icon left_tooltip"
+								data-tooltip="Number of layers of noise stacked together to add finer detail.">
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+									stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<circle cx="12" cy="12" r="10"></circle>
+									<line x1="12" y1="16" x2="12" x2="12" y2="12"></line>
+									<line x1="12" y1="8" x2="12.01" y2="8"></line>
+								</svg>
+							</span>
+						</label>
+						<div class="slider_row">
+							<input type="range" id="octaves" class="slider_input" value="4" min="1" max="8" step="1">
+							<input type="number" id="octaves_value" class="number_input small" value="4" min="1" max="8"
+								step="1">
+						</div>
+					</div>
+					<div class="control">
+						<label for="persistence" class="label_with_info">
+							Persistence
+							<span class="info_icon left_tooltip"
+								data-tooltip="How much each successive octave contributes to the final shape (usually 0.5).">
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+									stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<circle cx="12" cy="12" r="10"></circle>
+									<line x1="12" y1="16" x2="12" y2="12"></line>
+									<line x1="12" y1="8" x2="12.01" y2="8"></line>
+								</svg>
+							</span>
+						</label>
+						<div class="slider_row">
+							<input type="range" id="persistence" class="slider_input" value="0.5" min="0" max="1"
+								step="0.01">
+							<input type="number" id="persistence_value" class="number_input small" value="0.5" min="0"
+								max="1" step="0.01">
+						</div>
+					</div>
+					<div class="control">
+						<label for="lacunarity" class="label_with_info">
+							Lacunarity
+							<span class="info_icon left_tooltip"
+								data-tooltip="The frequency multiplier between octaves (usually 2.0).">
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+									stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<circle cx="12" cy="12" r="10"></circle>
+									<line x1="12" y1="16" x2="12" y2="12"></line>
+									<line x1="12" y1="8" x2="12.01" y2="8"></line>
+								</svg>
+							</span>
+						</label>
+						<div class="slider_row">
+							<input type="range" id="lacunarity" class="slider_input" value="2" min="1" max="4"
+								step="0.1">
+							<input type="number" id="lacunarity_value" class="number_input small" value="2" min="1"
+								max="4" step="0.1">
+						</div>
+					</div>
+					<div class="control">
+						<label for="seed" class="label_with_info">
+							Seed
+							<span class="info_icon left_tooltip"
+								data-tooltip="Starting value for the random number generator. Same seed produces same noise.">
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+									stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<circle cx="12" cy="12" r="10"></circle>
+									<line x1="12" y1="16" x2="12" y2="12"></line>
+									<line x1="12" y1="8" x2="12.01" y2="8"></line>
+								</svg>
+							</span>
+						</label>
+						<div class="slider_row">
+							<input type="range" id="seed" class="slider_input" value="0" min="0" max="9999" step="1">
+							<input type="number" id="seed_value" class="number_input small" value="0" min="0" max="9999"
+								step="1">
+						</div>
+					</div>
+					<div class="control">
+						<label class="toggle_label label_with_info">
+							<input type="checkbox" id="tileable" class="toggle_input">
+							<span class="toggle_switch"></span>
+							<span>Tileable Mode</span>
+							<span class="info_icon left_tooltip"
+								data-tooltip="Generate noise that wraps seamlessly at the edges. Useful for textures that repeat.">
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+									stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<circle cx="12" cy="12" r="10"></circle>
+									<line x1="12" y1="16" x2="12" y2="12"></line>
+									<line x1="12" y1="8" x2="12.01" y2="8"></line>
+								</svg>
+							</span>
+						</label>
+					</div>
+				</section>
+
+				<section class="control_group noise_controls shape_controls">
+					<h2 class="group_title">Shape Parameters</h2>
+					<div class="control">
+						<label for="shape_type" class="label_with_info">
+							Shape Type
+							<span class="info_icon left_tooltip"
+								data-tooltip="Modulate noise intensity with a procedural shape.">
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+									stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<circle cx="12" cy="12" r="10"></circle>
+									<line x1="12" y1="16" x2="12" y2="12"></line>
+									<line x1="12" y1="8" x2="12.01" y2="8"></line>
+								</svg>
+							</span>
+						</label>
+						<select id="shape_type" class="select_input">
+							<option value="none">None (Full Noise)</option>
+							<option value="radial">Radial Gradient</option>
+							<option value="angular">Angular / Pie</option>
+							<option value="spiral">Spiral</option>
+							<option value="rings">Concentric Rings</option>
+							<option value="checker">Checkerboard</option>
+							<option value="voronoi">Voronoi Tiles</option>
+							<option value="ridge">Perlin Ridges</option>
+							<option value="mask">Custom Mask (Image)</option>
+						</select>
+					</div>
+
+					<div class="control shape_param" data-shapes="radial,angular,spiral,rings">
+						<label for="shape_center_x" class="label_with_info">
+							Center X
+							<span class="info_icon left_tooltip" data-tooltip="Horizontal center of the shape.">
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+									stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<circle cx="12" cy="12" r="10"></circle>
+									<line x1="12" y1="16" x2="12" y2="12"></line>
+									<line x1="12" y1="8" x2="12.01" y2="8"></line>
+								</svg>
+							</span>
+						</label>
+						<div class="slider_row">
+							<input type="range" id="shape_center_x" class="slider_input" value="0.5" min="0" max="1"
+								step="0.01">
+							<input type="number" id="shape_center_x_value" class="number_input small" value="0.5"
+								min="0" max="1" step="0.01">
+						</div>
+					</div>
+
+					<div class="control shape_param" data-shapes="radial,angular,spiral,rings">
+						<label for="shape_center_y" class="label_with_info">
+							Center Y
+							<span class="info_icon left_tooltip" data-tooltip="Vertical center of the shape.">
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+									stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<circle cx="12" cy="12" r="10"></circle>
+									<line x1="12" y1="16" x2="12" y2="12"></line>
+									<line x1="12" y1="8" x2="12.01" y2="8"></line>
+								</svg>
+							</span>
+						</label>
+						<div class="slider_row">
+							<input type="range" id="shape_center_y" class="slider_input" value="0.5" min="0" max="1"
+								step="0.01">
+							<input type="number" id="shape_center_y_value" class="number_input small" value="0.5"
+								min="0" max="1" step="0.01">
+						</div>
+					</div>
+
+					<div class="control shape_param" data-shapes="radial">
+						<label for="shape_radius" class="label_with_info">
+							Radius
+							<span class="info_icon left_tooltip" data-tooltip="Size of the radial shape.">
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+									stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<circle cx="12" cy="12" r="10"></circle>
+									<line x1="12" y1="16" x2="12" y2="12"></line>
+									<line x1="12" y1="8" x2="12.01" y2="8"></line>
+								</svg>
+							</span>
+						</label>
+						<div class="slider_row">
+							<input type="range" id="shape_radius" class="slider_input" value="0.4" min="0" max="1"
+								step="0.01">
+							<input type="number" id="shape_radius_value" class="number_input small" value="0.4" min="0"
+								max="1" step="0.01">
+						</div>
+					</div>
+
+					<div class="control shape_param" data-shapes="radial">
+						<label for="shape_falloff" class="label_with_info">
+							Falloff
+							<span class="info_icon left_tooltip" data-tooltip="Sharpness of the radial edges.">
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+									stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<circle cx="12" cy="12" r="10"></circle>
+									<line x1="12" y1="16" x2="12" y2="12"></line>
+									<line x1="12" y1="8" x2="12.01" y2="8"></line>
+								</svg>
+							</span>
+						</label>
+						<div class="slider_row">
+							<input type="range" id="shape_falloff" class="slider_input" value="1" min="0.1" max="5"
+								step="0.1">
+							<input type="number" id="shape_falloff_value" class="number_input small" value="1" min="0.1"
+								max="5" step="0.1">
+						</div>
+					</div>
+
+					<div class="control shape_param" data-shapes="spiral">
+						<label for="shape_turns" class="label_with_info">
+							Turns
+							<span class="info_icon left_tooltip" data-tooltip="Number of spiral rotations.">
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+									stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<circle cx="12" cy="12" r="10"></circle>
+									<line x1="12" y1="16" x2="12" y2="12"></line>
+									<line x1="12" y1="8" x2="12.01" y2="8"></line>
+								</svg>
+							</span>
+						</label>
+						<div class="slider_row">
+							<input type="range" id="shape_turns" class="slider_input" value="3" min="1" max="10"
+								step="0.1">
+							<input type="number" id="shape_turns_value" class="number_input small" value="3" min="1"
+								max="10" step="0.1">
+						</div>
+					</div>
+
+					<div class="control shape_param" data-shapes="rings,checker">
+						<label for="shape_frequency" class="label_with_info">
+							Frequency
+							<span class="info_icon left_tooltip" data-tooltip="Density of the pattern.">
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+									stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<circle cx="12" cy="12" r="10"></circle>
+									<line x1="12" y1="16" x2="12" y2="12"></line>
+									<line x1="12" y1="8" x2="12.01" y2="8"></line>
+								</svg>
+							</span>
+						</label>
+						<div class="slider_row">
+							<input type="range" id="shape_frequency" class="slider_input" value="10" min="1" max="50"
+								step="1">
+							<input type="number" id="shape_frequency_value" class="number_input small" value="10"
+								min="1" max="50" step="1">
+						</div>
+					</div>
+
+					<!-- Voronoi Options -->
+					<div class="control shape_param" data-shapes="voronoi">
+						<label for="voronoi_count" class="label_with_info">
+							Cell Count
+							<span class="info_icon left_tooltip" data-tooltip="Number of Voronoi cells.">
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+									stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<circle cx="12" cy="12" r="10"></circle>
+									<line x1="12" y1="16" x2="12" y2="12"></line>
+									<line x1="12" y1="8" x2="12.01" y2="8"></line>
+								</svg>
+							</span>
+						</label>
+						<div class="slider_row">
+							<input type="range" id="voronoi_count" class="slider_input" value="8" min="2" max="32"
+								step="1">
+							<input type="number" id="voronoi_count_value" class="number_input small" value="8" min="2"
+								max="32" step="1">
+						</div>
+					</div>
+
+					<div class="control shape_param" data-shapes="voronoi">
+						<label for="voronoi_metric" class="label_with_info">
+							Distance Metric
+							<span class="info_icon left_tooltip"
+								data-tooltip="The mathematical rule for calculating distance.">
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+									stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<circle cx="12" cy="12" r="10"></circle>
+									<line x1="12" y1="16" x2="12" y2="12"></line>
+									<line x1="12" y1="8" x2="12.01" y2="8"></line>
+								</svg>
+							</span>
+						</label>
+						<select id="voronoi_metric" class="select_input">
+							<option value="euclidean">Euclidean</option>
+							<option value="manhattan">Manhattan</option>
+							<option value="chebyshev">Chebyshev</option>
+						</select>
+					</div>
+
+					<div class="control shape_param" data-shapes="voronoi">
+						<label for="voronoi_blending" class="label_with_info">
+							Cell Blending
+							<span class="info_icon left_tooltip" data-tooltip="Smoothness between Voronoi cells.">
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+									stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<circle cx="12" cy="12" r="10"></circle>
+									<line x1="12" y1="16" x2="12" y2="12"></line>
+									<line x1="12" y1="8" x2="12.01" y2="8"></line>
+								</svg>
+							</span>
+						</label>
+						<div class="slider_row">
+							<input type="range" id="voronoi_blending" class="slider_input" value="0.0" min="0" max="1"
+								step="0.01">
+							<input type="number" id="voronoi_blending_value" class="number_input small" value="0.0"
+								min="0" max="1" step="0.01">
+						</div>
+					</div>
+
+					<!-- Ridge Options -->
+					<div class="control shape_param" data-shapes="ridge">
+						<label for="ridge_frequency" class="label_with_info">
+							Ridge Frequency
+							<span class="info_icon left_tooltip" data-tooltip="Density of the ridge features.">
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+									stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<circle cx="12" cy="12" r="10"></circle>
+									<line x1="12" y1="16" x2="12" y2="12"></line>
+									<line x1="12" y1="8" x2="12.01" y2="8"></line>
+								</svg>
+							</span>
+						</label>
+						<div class="slider_row">
+							<input type="range" id="ridge_frequency" class="slider_input" value="4" min="1" max="20"
+								step="0.1">
+							<input type="number" id="ridge_frequency_value" class="number_input small" value="4" min="1"
+								max="20" step="0.1">
+						</div>
+					</div>
+
+					<div class="control shape_param" data-shapes="ridge">
+						<label for="ridge_octaves" class="label_with_info">
+							Ridge Octaves
+							<span class="info_icon left_tooltip" data-tooltip="Complexity of the ridge pattern.">
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+									stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<circle cx="12" cy="12" r="10"></circle>
+									<line x1="12" y1="16" x2="12" y2="12"></line>
+									<line x1="12" y1="8" x2="12.01" y2="8"></line>
+								</svg>
+							</span>
+						</label>
+						<div class="slider_row">
+							<input type="range" id="ridge_octaves" class="slider_input" value="3" min="1" max="6"
+								step="1">
+							<input type="number" id="ridge_octaves_value" class="number_input small" value="3" min="1"
+								max="6" step="1">
+						</div>
+					</div>
+
+					<div class="control shape_param" data-shapes="ridge">
+						<label for="ridge_sharpness" class="label_with_info">
+							Ridge Sharpness
+							<span class="info_icon left_tooltip" data-tooltip="Intensity profile of the ridges.">
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+									stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<circle cx="12" cy="12" r="10"></circle>
+									<line x1="12" y1="16" x2="12" y2="12"></line>
+									<line x1="12" y1="8" x2="12.01" y2="8"></line>
+								</svg>
+							</span>
+						</label>
+						<div class="slider_row">
+							<input type="range" id="ridge_sharpness" class="slider_input" value="1.0" min="0.1" max="5"
+								step="0.1">
+							<input type="number" id="ridge_sharpness_value" class="number_input small" value="1.0"
+								min="0.1" max="5" step="0.1">
+						</div>
+					</div>
+
+					<div class="control shape_param" data-shapes="mask">
+						<label for="shape_mask" class="label_with_info">
+							Custom Mask
+							<span class="info_icon left_tooltip"
+								data-tooltip="Upload a grayscale image to define where noise is applied.">
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+									stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<circle cx="12" cy="12" r="10"></circle>
+									<line x1="12" y1="16" x2="12" y2="12"></line>
+									<line x1="12" y1="8" x2="12.01" y2="8"></line>
+								</svg>
+							</span>
+						</label>
+						<input type="file" id="shape_mask" class="file_input" accept="image/*">
+					</div>
+				</section>
+
+
+			</aside>
+
+			<section class="preview_area">
+				<canvas id="preview_canvas" width="512" height="512"></canvas>
+				<canvas id="debug_canvas" width="512" height="512"></canvas>
+				<canvas id="shader_canvas" width="512" height="512"></canvas>
+			</section>
+
+			<aside class="flow_panel">
+				<section class="control_group flow_controls" id="flow_controls">
+					<h2 class="group_title">Tools</h2>
+					<div class="tool_row">
+						<button id="tool_paint" class="tool_btn active" title="Paint Flow">
+							<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+								stroke-width="2">
+								<path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+								<path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+								<path d="M2 2l7.586 7.586"></path>
+							</svg>
+						</button>
+						<button id="tool_erase" class="tool_btn" title="Erase Flow">
+							<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+								stroke-width="2">
+								<path
+									d="M20 20H7L3 16c-.6-.6-.6-1.5 0-2.1L13.1 4c.6-.6 1.5-.6 2.1 0l6.4 6.4c.6.6.6 1.5 0 2.1L15 19">
+								</path>
+								<path d="M6 11l4 4"></path>
+							</svg>
+						</button>
+					</div>
+				</section>
+
+				<section class="control_group flow_controls">
+					<h2 class="group_title">Brush</h2>
+					<div class="control">
+						<label for="brush_type" class="label_with_info">
+							Brush Type
+							<span class="info_icon right_tooltip" data-tooltip="The behavior of the painting tool.">
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+									stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<circle cx="12" cy="12" r="10"></circle>
+									<line x1="12" y1="16" x2="12" y2="12"></line>
+									<line x1="12" y1="8" x2="12.01" y2="8"></line>
+								</svg>
+							</span>
+						</label>
+						<select id="brush_type" class="select_input">
+							<option value="standard">Standard Brush</option>
+							<option value="directional">Directional Brush</option>
+							<option value="randomized">Randomized Brush</option>
+							<option value="spiral">Spiral Brush</option>
+						</select>
+					</div>
+
+					<div class="control">
+						<label for="brush_falloff" class="label_with_info">
+							Falloff
+							<span class="info_icon right_tooltip"
+								data-tooltip="The softness profile of the brush edges.">
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+									stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<circle cx="12" cy="12" r="10"></circle>
+									<line x1="12" y1="16" x2="12" y2="12"></line>
+									<line x1="12" y1="8" x2="12.01" y2="8"></line>
+								</svg>
+							</span>
+						</label>
+						<select id="brush_falloff" class="select_input">
+							<option value="smooth">Smooth</option>
+							<option value="linear">Linear</option>
+							<option value="sharp">Sharp</option>
+						</select>
+					</div>
+
+					<div class="control brush_param" data-brushes="directional,spiral">
+						<label for="brush_angle" class="label_with_info">
+							Flow Angle
+							<span class="info_icon right_tooltip"
+								data-tooltip="Fixed direction for the directional brush (in degrees).">
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+									stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<circle cx="12" cy="12" r="10"></circle>
+									<line x1="12" y1="16" x2="12" y2="12"></line>
+									<line x1="12" y1="8" x2="12.01" y2="8"></line>
+								</svg>
+							</span>
+						</label>
+						<div class="slider_row">
+							<input type="range" id="brush_angle" class="slider_input" value="0" min="0" max="360"
+								step="1">
+							<input type="number" id="brush_angle_value" class="number_input small" value="0" min="0"
+								max="360" step="1">
+						</div>
+					</div>
+
+					<div class="control brush_param" data-brushes="randomized">
+						<label for="brush_randomness" class="label_with_info">
+							Turbulence
+							<span class="info_icon right_tooltip"
+								data-tooltip="Amount of random deviation added to brush strokes.">
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+									stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<circle cx="12" cy="12" r="10"></circle>
+									<line x1="12" y1="16" x2="12" y2="12"></line>
+									<line x1="12" y1="8" x2="12.01" y2="8"></line>
+								</svg>
+							</span>
+						</label>
+						<div class="slider_row">
+							<input type="range" id="brush_randomness" class="slider_input" value="0.2" min="0" max="1"
+								step="0.01">
+							<input type="number" id="brush_randomness_value" class="number_input small" value="0.2"
+								min="0" max="1" step="0.01">
+						</div>
+					</div>
+
+					<div class="control">
+						<label for="brush_size" class="label_with_info">
+							Size
+							<span class="info_icon right_tooltip" data-tooltip="Radius of the painting tool in pixels.">
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+									stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<circle cx="12" cy="12" r="10"></circle>
+									<line x1="12" y1="16" x2="12" y2="12"></line>
+									<line x1="12" y1="8" x2="12.01" y2="8"></line>
+								</svg>
+							</span>
+						</label>
+						<div class="slider_row">
+							<input type="range" id="brush_size" class="slider_input" value="20" min="5" max="100"
+								step="1">
+							<input type="number" id="brush_size_value" class="number_input small" value="20" min="5"
+								max="100" step="1">
+						</div>
+					</div>
+					<div class="control">
+						<label for="flow_strength" class="label_with_info">
+							Strength
+							<span class="info_icon right_tooltip"
+								data-tooltip="How much directional force is applied per brush stroke.">
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+									stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<circle cx="12" cy="12" r="10"></circle>
+									<line x1="12" y1="16" x2="12" y2="12"></line>
+									<line x1="12" y1="8" x2="12.01" y2="8"></line>
+								</svg>
+							</span>
+						</label>
+						<div class="slider_row">
+							<input type="range" id="flow_strength" class="slider_input" value="0.5" min="0.1" max="1"
+								step="0.1">
+							<input type="number" id="flow_strength_value" class="number_input small" value="0.5"
+								min="0.1" max="1" step="0.1">
+						</div>
+					</div>
+				</section>
+
+				<section class="control_group curl_controls" id="curl_controls">
+					<h2 class="group_title">Curl & Turbulence</h2>
+					<div class="control">
+						<label for="curl_viz_mode" class="label_with_info">
+							Visualization
+							<span class="info_icon right_tooltip"
+								data-tooltip="Switch between flow vectors, curl rotation, and turbulence magnitude.">
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+									stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<circle cx="12" cy="12" r="10"></circle>
+									<line x1="12" y1="16" x2="12" y2="12"></line>
+									<line x1="12" y1="8" x2="12.01" y2="8"></line>
+								</svg>
+							</span>
+						</label>
+						<select id="curl_viz_mode" class="select_input">
+							<option value="curl">Curl Heatmap</option>
+							<option value="turbulence">Turbulence Heatmap</option>
+							<option value="flow">Flow Overlay</option>
+						</select>
+					</div>
+					<div class="control">
+						<label for="curl_arrow_density" class="label_with_info">
+							Vector Density
+							<span class="info_icon right_tooltip"
+								data-tooltip="Number of arrows shown in the debug overlay.">
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+									stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<circle cx="12" cy="12" r="10"></circle>
+									<line x1="12" y1="16" x2="12" y2="12"></line>
+									<line x1="12" y1="8" x2="12.01" y2="8"></line>
+								</svg>
+							</span>
+						</label>
+						<div class="slider_row">
+							<input type="range" id="curl_arrow_density" class="slider_input" value="16" min="8" max="64"
+								step="4">
+							<input type="number" id="curl_arrow_density_value" class="number_input small" value="16"
+								min="8" max="64" step="4">
+						</div>
+					</div>
+					<div class="button_row">
+						<button id="compute_curl_btn" class="btn btn_secondary">Update Curl Map</button>
+					</div>
+					<div class="button_row" style="margin-top: 10px;">
+						<button id="export_curl_png_btn" class="btn btn_secondary">Export Curl PNG</button>
+					</div>
+				</section>
+
+				<section class="control_group flow_controls">
+					<h2 class="group_title">Debug</h2>
+					<div class="control">
+						<label class="toggle_label label_with_info">
+							<input type="checkbox" id="show_debug" class="toggle_input">
+							<span class="toggle_switch"></span>
+							<span>Show Arrows</span>
+							<span class="info_icon right_tooltip"
+								data-tooltip="Toggle the visual debug overlay to see flow vectors.">
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+									stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<circle cx="12" cy="12" r="10"></circle>
+									<line x1="12" y1="16" x2="12" y2="12"></line>
+									<line x1="12" y1="8" x2="12.01" y2="8"></line>
+								</svg>
+							</span>
+						</label>
+					</div>
+				</section>
+
+				<section class="control_group flow_controls">
+					<h2 class="group_title">Actions</h2>
+					<div class="button_row">
+						<button id="clear_flow_btn" class="btn btn_secondary">Clear All</button>
+					</div>
+					<div class="button_row" style="margin-top: 10px;">
+						<button id="export_flow_png_btn" class="btn btn_primary">Export PNG</button>
+					</div>
+					<div class="button_row" style="margin-top: 10px;">
+						<button id="export_flow_json_btn" class="btn btn_secondary">Export JSON</button>
+					</div>
+				</section>
+
+				<section class="control_group shader_controls" id="shader_controls">
+					<h2 class="group_title">
+						Shader Settings
+						<span class="info_icon right_tooltip"
+							data-tooltip="Preview noise and flow maps as dynamic materials.">
+							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+								stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+								<circle cx="12" cy="12" r="10"></circle>
+								<line x1="12" y1="16" x2="12" y2="12"></line>
+								<line x1="12" y1="8" x2="12.01" y2="8"></line>
+							</svg>
+						</span>
+					</h2>
+					<div class="control">
+						<label for="shader_effect" class="label_with_info">
+							Effect
+							<span class="info_icon right_tooltip"
+								data-tooltip="The type of dynamic WebGL material to preview.">
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+									stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<circle cx="12" cy="12" r="10"></circle>
+									<line x1="12" y1="16" x2="12" y2="12"></line>
+									<line x1="12" y1="8" x2="12.01" y2="8"></line>
+								</svg>
+							</span>
+						</label>
+						<select id="shader_effect" class="select_input">
+							<option value="water">Water Reflection</option>
+							<option value="lava">Lava Flow</option>
+							<option value="smoke">Wispy Smoke</option>
+							<option value="caustics">Caustics (Underwater)</option>
+							<option value="plasma">Plasma (Energy)</option>
+							<option value="clouds">Cloud Layers</option>
+							<option value="energy">Energy Shield</option>
+							<option value="goo">Alien Goo</option>
+						</select>
+					</div>
+					<div class="control">
+						<label for="shader_speed" class="label_with_info">
+							Speed
+							<span class="info_icon right_tooltip"
+								data-tooltip="The rate of time-based animation for the shader effects.">
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+									stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<circle cx="12" cy="12" r="10"></circle>
+									<line x1="12" y1="16" x2="12" y2="12"></line>
+									<line x1="12" y1="8" x2="12.01" y2="8"></line>
+								</svg>
+							</span>
+						</label>
+						<div class="slider_row">
+							<input type="range" id="shader_speed" class="slider_input" value="0.5" min="0" max="2"
+								step="0.01">
+							<input type="number" id="shader_speed_value" class="number_input small" value="0.5" min="0"
+								max="2" step="0.01">
+						</div>
+					</div>
+					<div class="control">
+						<label for="shader_intensity" class="label_with_info">
+							Intensity
+							<span class="info_icon right_tooltip"
+								data-tooltip="Multiplier for the effect's visual prominence (e.g. distortion amount).">
+								<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+									stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+									<circle cx="12" cy="12" r="10"></circle>
+									<line x1="12" y1="16" x2="12" y2="12"></line>
+									<line x1="12" y1="8" x2="12.01" y2="8"></line>
+								</svg>
+							</span>
+						</label>
+						<div class="slider_row">
+							<input type="range" id="shader_intensity" class="slider_input" value="0.5" min="0" max="2"
+								step="0.01">
+							<input type="number" id="shader_intensity_value" class="number_input small" value="0.5"
+								min="0" max="2" step="0.01">
+						</div>
+					</div>
+				</section>
+			</aside>
+		</main>
+	</div>
+
+	<script type="module" src="js/app.js"></script>
+</body>
+
+</html>
