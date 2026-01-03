@@ -89,6 +89,7 @@ export class UI_Controller {
 		this._init_flow_map()
 		this._init_shader_preview()
 		this._load_settings()
+		this._set_mode(this.mode)
 		this._attach_event_listeners()
 		this._generate_preview()
 	}
